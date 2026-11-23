@@ -16,13 +16,13 @@
   race: "影灵",
   background: "失忆的旅人<银毫学院学生>",
   alignment: "混乱中立",
-  xp: "300 XP",
+  xp: "900 XP",
   inspiration: false,
 
   // Single class shorthand (with Ranger rules metadata for Chinese class name):
   class: "游侠",
-  subclass: "",
-  level: 2,
+  subclass: "幽域追踪者",
+  level: 3,
   hit_die: 10,
   caster: "half",
   spell_ability: "wis",
@@ -63,21 +63,22 @@
     magic_bonus: 0,
   ),
   fighting_styles: ("archery",),
+  initiative: (bonus: 3), // 恐惧伏击者：先攻加入感知调整值 (+3)
 
   speed: "30 尺",
-  senses: "黑暗视觉 60 尺",
+  senses: "黑暗视觉 120 尺",
   defenses: (
     resistances: ("死灵伤害 (影灵)",),
     immunities: ("魔法睡眠 (影灵)",),
   ),
 
-  // 5. Hit Points (1级: 10+1 = 11, 2级投骰: 5+1 = 6, 共 17)
+  // 5. Hit Points (1级: 10+1 = 11, 2级投骰: 5+1 = 6, 3级投骰: 9+1 = 10, 共 27)
   hp: (
-    max: 11+6,
-    current: 17,
+    max: 11+6+10,
+    current: 27,
     temp: 0,
     hit_dice: (
-      (class: "游侠", total: 2, die: "d10", spent: 0),
+      (class: "游侠", total: 3, die: "d10", spent: 0),
     ),
     death_saves: (successes: 0, failures: 0),
   ),
@@ -111,8 +112,9 @@
 
   // 6.5 Class Resources, Action Economy & Proficiencies
   resources: (
-    (name: "鸦后祝福 (传送)", max: 2, used: 0, recharge: "长休", notes: "附赠动作传送 30 尺 (熟练加值次数)"),
+    (name: "鸦后祝福 (传送)", max: 2, used: 0, recharge: "长休", notes: "附赠传送30尺，全抗性至下回合开始"),
     (name: "宿敌：猎人印记", max: 2, used: 0, recharge: "长休", notes: "不消耗法术位施放"),
+    (name: "恐惧打击", max: 3, used: 0, recharge: "长休", notes: "武器命中 +2d6 心灵 (每回合1次)"),
     (name: "斯翠海文入门：银光锐语", max: 1, used: 0, recharge: "长休", notes: "不消耗法术位施放"),
   ),
 
@@ -122,16 +124,19 @@
       "刺剑 +6 / 1d8+4",
     ),
     bonus_actions: (
-      "鸦后祝福 (魔法传送 30 尺)",
+      "鸦后祝福 (魔法传送 30 尺，下回合开始前全伤害抗性)",
       "猎人印记 (专注，额外 1d6 力场伤害)",
       "神莓术浆果 (吃下或喂食恢复 1 HP)",
     ),
     reactions: (
       "借机攻击",
       "银光锐语",
+      "吸收元素 (元素伤害抗性 + 下次近战 +1d6)",
     ),
     special: (
       "武器精通：长弓【缓速】；刺剑【侵扰】",
+      "恐惧伏击者：首回合速度 +10 尺；先攻 +3 (感知)；武器命中可触发恐惧打击 (+2d6 心灵)",
+      "幽影视觉：完全处于黑暗中时对依赖黑暗视觉的生物隐形",
     ),
   ),
 
@@ -152,7 +157,7 @@
     (
       name: "鸦后祝福",
       source: "影灵",
-      description: "附赠动作魔法性地传送至30尺内可见未占据空间，每长休可使用等同于熟练加值次数（2次）。3级起，传送后直到你下回合开始前对所有伤害具有抗性。",
+      description: "附赠动作魔法性地传送至30尺内可见未占据空间，每长休可使用等同于熟练加值次数（2次）。传送后直到你下回合开始前对所有伤害具有抗性。",
     ),
     (
       name: "斯翠海文入门",
@@ -178,6 +183,21 @@
       name: "战斗风格：箭术",
       source: "游侠 2",
       description: "你使用远程武器进行的攻击检定获得 +2 加值。",
+    ),
+    (
+      name: "恐惧伏击者 Dread Ambusher",
+      source: "游侠 3 (幽域追踪者)",
+      description: "伏击飞跃：每场战斗你的首回合开始时，速度 +10 尺直至该回合结束。先攻加值：先攻检定加入感知调整值（+3）。恐惧打击：武器攻击命中生物时，可额外造成 2d6 心灵伤害（每回合限1次，每长休可用感知调整值次数，当前3次）。",
+    ),
+    (
+      name: "幽域追踪者法术",
+      source: "游侠 3 (幽域追踪者)",
+      description: "你始终准备着以下法术（不计入准备法术上限）：3级 <易容术>。",
+    ),
+    (
+      name: "幽影视觉 Umbral Sight",
+      source: "游侠 3 (幽域追踪者)",
+      description: "获得60尺黑暗视觉；若已有黑暗视觉则范围增加60尺（当前120尺）。当你完全处于黑暗中时，对任何依赖黑暗视觉看见你的生物处于隐形状态。",
     ),
   ),
   inventory: (
@@ -208,12 +228,12 @@
   ),
 
   // 8. Spellcasting (Page 3)
-  // 豁免 DC = 8 + 2 (熟练) + 4 (感知) = 14；法术攻击加值 = +6
-  // 2级游侠半施法者：等效施法者等级 1 -> 2 个 1 环法术位
+  // 豁免 DC = 8 + 2 (熟练) + 3 (感知) = 13；法术攻击加值 = +5
+  // 3级游侠半施法者：等效施法者等级 2 -> 3 个 1 环法术位
   spellcasting: (
     ability: "wis",
     dc_bonus: 0,
-    prepared_limit: "3 (+2)",
+    prepared_limit: "4 (+3)",
     slots_used: (0, 0, 0, 0, 0, 0, 0, 0, 0),
     notes: "施法法器：材料包",
     cantrips: (
@@ -223,6 +243,8 @@
     spells: (
       (level: 1, name: "银光锐语", prepared: true, always_prepared: true, time: "1 反应", range: "60 尺", duration: "立即", notes: "You magically distract the triggering creature and turn its momentary uncertainty into encouragement for another creature. The triggering creature must reroll the d20 and use the lower roll.You can then choose a different creature you can see within range (you can choose yourself). The chosen creature has advantage on the next attack roll, ability check, or saving throw it makes within 1 minute. A creature can be empowered by only one use of this spell at a time."),
       (level: 1, name: "猎人印记", prepared: true, always_prepared: true, concentration: true, time: "1 附赠动作", range: "90 尺", duration: "专注，至多 1 小时", notes: "你指定施法距离内一个你能看见的生物并以魔法标记其作为你的猎物。每当你以攻击检定命中该目标时，你对其额外造成1d6力场伤害，且每当你为寻找目标生物而进行感知（察觉或求生）检定时都具有优势，直至法术结束。如果在法术结束前目标 HP 降至 0，则你可以用附赠动作 将标记转移至施法距离内的另一个可见生物。升环施法:使用三环或四环法术位施展该法术时，其专注可以维持至多8小时。使用环阶5+的法术位施展该法术时，其专注可以维持至多 24 小时。"),
+      (level: 1, name: "易容术", prepared: true, always_prepared: true, time: "1 动作", range: "自身", components: "V, S", duration: "1 小时", notes: "你使自己——包括你的服装、护甲、武器和其他随身物品——的外表发生变化，直到法术结束。你可以让自己看起来高1尺或矮1尺，并且可以看起来胖或瘦。你无法改变你的体型类型，因此你必须采用与你具有相同基本肢体结构的形态。除此之外，幻象的程度由你决定。该法术带来的变化无法经受物理检查。例如，如果你使用该法术在你的装束中增加了一顶帽子，物体会直接穿过这顶帽子，且任何触碰它的人都什么也摸不到，或者只会摸到你的头和头发。如果你使用该法术让自己看起来比实际更瘦，那么伸手触碰你的人的手会在看似还在半空中时撞到你。为了识破你的伪装，生物可以执行研究动作来检查你的外貌，并进行一次对抗你法术豁免DC的智力（调查）检定。"),
+      (level: 1, name: "吸收元素", prepared: true, time: "1 反应", range: "自身", components: "S", duration: "1 轮", notes: "触发条件：当你受到强酸、寒冷、火焰、闪电或雷鸣伤害时。该法术捕获部分袭来的能量，减轻它对你的效果，并将其储存起来以用于你的下一次近战攻击。直到你的下一回合开始前，你对触发该法术的伤害类型具有抗性。此外，在你下一回合中你第一次以近战攻击命中时，目标额外受到1d6点触发伤害类型的伤害，随后法术结束。升环施法：当你使用二环或更高环阶的法术位施展该法术时，你使用的法术位每比一环高一环，额外伤害就增加1d6。"),
       (level: 1, name: "纠缠术", prepared: true, time: "1 动作", components: "V, S", concentration: true, 
       duration: "专注，至多1分钟",range: "90 尺", attack_save: "力量豁免", notes: "缠绕的植物在施法距离内从20尺方格区域地面中破土而出。在法术持续时间内，这片被植物覆盖的区域变为困难地形 。法术结束时，这些植物会消失。在你施展法术时，该区域内的生物（除你之外）必须成功于一次力量豁免，否则陷入束缚状态，直到法术终止。一名因此被束缚的生物可以用其动作进行一次力量（运动）检定对抗该法术的豁免DC。检定成功则成功摆脱缠绕在其身上的藤蔓并不再被其束缚。"),
       (level: 1, name: "神莓术", prepared: true, time: "1 动作", range: "自身", duration: "24 小时", attack_save: "治疗", notes: "10颗浆果出现在你手里。果子在法术持续时间内充满魔法。一名生物可以用一个附赠动作吃下一颗浆果。吃掉一颗浆果者恢复1生命值，且一枚浆果就可以满足该生物一整天的营养需求。法术结束时还没有被吃掉的浆果会消失。"),
